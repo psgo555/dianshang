@@ -473,7 +473,7 @@ DB.history.unshift({at:Date.now(),type:'進帳 PDF',period:r.from+' – '+r.to,c
 function renderHist(){loadDB();renderProfit();renderTrend();const el=$('hist');if(!DB.history.length){el.innerHTML='<div class="sub">還沒有匯入紀錄。</div>';return}
 const rows=DB.history.map(x=>{const t=new Date(x.at),ts=t.getFullYear()+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
 return '<tr><td>'+ts+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.period)+'</td><td>'+esc(x.count)+'</td><td>'+esc(x.note)+'</td></tr>'}).join('');el.innerHTML='<div class="pt scroll hist"><table><tr><th>匯入時間</th><th>類型</th><th>資料期間</th><th>筆數</th><th>新增／重複</th></tr>'+rows+'</table></div>'}
-$('clear').onclick=()=>{if($('clear').dataset.arm){try{localStorage.removeItem(KEY)}catch(e){}DB=null;$('clear').dataset.arm='';$('clear').textContent='清除本機紀錄';renderHist();$('out').hidden=true;msg('已清除。')}else{$('clear').dataset.arm='1';$('clear').textContent='再按一次確認清除'}};
+$('clear').onclick=()=>{if($('clear').dataset.arm){try{localStorage.removeItem(KEY)}catch(e){}DB=null;PR=null;['rcard','pcard','tcard','out'].forEach(i=>$(i).hidden=true);$('pout').innerHTML='';setTimeout(()=>{try{renderDash()}catch(e){}},0);$('clear').dataset.arm='';$('clear').textContent='清除本機紀錄';renderHist();$('out').hidden=true;msg('已清除。')}else{$('clear').dataset.arm='1';$('clear').textContent='再按一次確認清除'}};
 var CURS=['TWD','CNY','USD','JPY','VND','BRL','RUB'];
 const CUR_NAME={TWD:'台幣',CNY:'人民幣',USD:'美元',JPY:'日圓',VND:'越南盾',BRL:'巴西雷亞爾',RUB:'俄羅斯盧布'};
 // 示意值（每 1 單位幣別約合多少台幣）：僅在無法取得即時匯率時使用，請以手動覆蓋為準
@@ -545,14 +545,14 @@ function renderTrend(){const card=$('tcard');const all=trendData(),D=all.filter(
  const money2=v=>v===undefined?'—':'NT$'+money(v);
  $('ttab').innerHTML='<tr><th>'+(TV.view==='day'?'撥款日':'週（週一起）')+'</th><th>錢包入帳</th><th>平台手續費</th>'+(TV.view==='week'?'<th>天數</th>':'')+'</tr>'+all.slice().reverse().map(x=>'<tr><td>'+x.k+'</td><td>'+money2(x.net)+'</td><td>'+money2(x.fee)+'</td>'+(TV.view==='week'?'<td>'+x.days+'</td>':'')+'</tr>').join('');
  if(!D.length){$('tchart').innerHTML='<div class="sub">這個項目還沒有資料。</div>';return}
- const W=640,H=250,L=52,R=12,T=18,B=30,pw=W-L-R,ph=H-T-B,vals=D.map(x=>x[TV.metric]),tk=niceTicks(Math.min(0,...vals),Math.max(0,...vals)),lo=tk[0],hi=tk[tk.length-1],Y=v=>T+ph-(v-lo)/(hi-lo)*ph,slot=pw/D.length,bw=Math.min(24,slot*.6),comp=hi>=10000,fy=v=>v===0?'0':comp?(v/10000)+'萬':v.toLocaleString('en-US'),every=Math.ceil(D.length/10);
+ const cw=Math.round(($('tchart').getBoundingClientRect().width)||0),W=cw>=200?cw:640,H=W<500?210:250,L=W<500?40:52,R=12,T=18,B=30,pw=W-L-R,ph=H-T-B,vals=D.map(x=>x[TV.metric]),tk=niceTicks(Math.min(0,...vals),Math.max(0,...vals)),lo=tk[0],hi=tk[tk.length-1],Y=v=>T+ph-(v-lo)/(hi-lo)*ph,slot=pw/D.length,bw=Math.min(24,slot*.6),comp=hi>=10000,fy=v=>v===0?'0':comp?(v/10000)+'萬':v.toLocaleString('en-US'),every=Math.max(1,Math.ceil(D.length/Math.max(3,Math.floor(pw/56))));
  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+vn+mn+'趨勢圖，共 '+D.length+' 個期間" style="width:100%;height:auto;display:block">';
  tk.forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+fy(v)+'</text>'});
  D.forEach((x,i)=>{const cx=L+slot*i+slot/2,v=x[TV.metric],y0=Y(0),y1=Y(v),top=Math.min(y0,y1),h=Math.max(Math.abs(y0-y1),1),r=Math.min(4,h),x0=cx-bw/2,x1=cx+bw/2,b=top+h;
   const d=v>=0?'M'+x0+' '+b+'V'+(top+r)+'Q'+x0+' '+top+' '+(x0+r)+' '+top+'H'+(x1-r)+'Q'+x1+' '+top+' '+x1+' '+(top+r)+'V'+b+'Z':'M'+x0+' '+top+'V'+(b-r)+'Q'+x0+' '+b+' '+(x0+r)+' '+b+'H'+(x1-r)+'Q'+x1+' '+b+' '+x1+' '+(b-r)+'V'+top+'Z';
   s+='<path d="'+d+'" fill="var(--bar)"/>';
   if(i%every===0)s+='<text x="'+cx+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+x.l+'</text>';
-  if(i===D.length-1)s+='<text x="'+cx+'" y="'+(v>=0?top-5:b+13)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+m0(v)+'</text>';
+  if(i===D.length-1)s+='<text x="'+cx+'" y="'+(v>=0?top-5:b+13)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" stroke="var(--card)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+m0(v)+'</text>';
   s+='<rect class="th" data-i="'+i+'" x="'+(L+slot*i)+'" y="'+T+'" width="'+slot+'" height="'+ph+'" fill="transparent"/>'});
  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mute)" stroke-width="1"/></svg>';
  $('tchart').innerHTML=s;const tip=$('ttip');
@@ -650,7 +650,7 @@ try{if(window.claude&&typeof window.claude.use==='function'){IN_VIEWER=true;wind
 // ---- 新手引導 與 示範資料（全部是假資料） ----
 function gSet(v){try{localStorage.setItem('dc_guide',v)}catch(e){}}function gGet(){try{return localStorage.getItem('dc_guide')}catch(e){return null}}
 function showGuide(on){$('guide').hidden=!on;if(on)$('guide').scrollIntoView({block:'start'})}
-$('guide_open').onclick=()=>{showView('home');showGuide(true)};$('guide_close').onclick=()=>{gSet('done');showGuide(false)};
+$('guide_open').onclick=()=>{showGuide.forced=1;showView('home');showGuide(true)};$('guide_close').onclick=()=>{gSet('done');showGuide(false)};
 $('guide_demo').onclick=()=>{gSet('done');showGuide(false);loadDemo()};$('demo_go').onclick=loadDemo;$('demo_exit').onclick=()=>{try{localStorage.removeItem('dc_demo')}catch(e){}location.reload()};
 (function(){loadDB();if(!DB.history.length&&gGet()!=='done')$('guide').hidden=false})();
 function demoRows(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -714,13 +714,13 @@ const VMAIN={orders:'out',income:'tcard',rank:'rcard',profit:'pcard'};
 function showView(v){if(!VIEWS[v])v='home';document.body.dataset.view=v;$('ptitle').textContent=VIEWS[v][0];$('psub').textContent=VIEWS[v][1];
 document.querySelectorAll('.snav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v));if(document.querySelector('.snav button[aria-current]'))document.querySelector('.snav button[aria-current]').setAttribute('aria-current','page');
 $('top_import').hidden=v==='import';$('vempty').hidden=!(VMAIN[v]&&$(VMAIN[v]).hidden);
-if(v==='income')try{renderTrend()}catch(e){}if(v==='home')renderDash();try{sessionStorage.setItem('dc_view',v)}catch(e){}scrollTo({top:0})}
+if(v==='income')try{renderTrend()}catch(e){}const ab=document.querySelector('.snav button[aria-current]'),sd=document.querySelector('.side');if(ab&&sd&&sd.scrollWidth>sd.clientWidth)sd.scrollTo({left:Math.max(0,ab.offsetLeft-sd.clientWidth/2+ab.offsetWidth/2),behavior:'smooth'});if(v==='home')renderDash();try{sessionStorage.setItem('dc_view',v)}catch(e){}scrollTo({top:0})}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g&&!g.closest('#jump')){e.preventDefault();showView(g.dataset.go);if(g.dataset.need){$('pf_need').checked=true;applyFilter()}if(g.dataset.set)$('pset').open=true;return}const d=e.target.closest&&e.target.closest('[data-demo]');if(d)loadDemo()});
 function renderDash(){if(!DB)loadDB();const L=DB.last&&DB.last.orders,has=!!(PR&&PR.skus&&PR.skus.length);let ready=0,rev=0,pro=0,loss=0,need=0;
-if(has){const res=PR.res||{};PR.skus.forEach(s=>{const t=res[s.sku],sv=isSvc(s);if(t&&t.ready){if(!sv)ready++;rev+=t.rev;pro+=t.profit;if(t.profit<0&&!sv)loss++}else if(!sv)need++})}
+if(has){const res=PR.res||{};PR.skus.forEach(s=>{const t=res[s.sku],sv=isSvc(s);if(t&&t.ready){ready++;rev+=t.rev;pro+=t.profit;if(t.profit<0&&!sv)loss++}else if(!sv)need++})}
 const ds=Object.keys(DB.payouts||{}).sort(),last=ds.slice(-7),wk=last.reduce((a,d)=>a+(DB.payouts[d]||0),0);
 const nt=v=>(v<0?'−':'')+'NT$'+Math.abs(Math.round(v)).toLocaleString('en-US');
-const K=[['利潤（已填成本）',ready?nt(pro):'—'],['利潤率',ready&&rev?(pro/rev*100).toFixed(1)+'%':'—'],['營收',L?nt(L.total):'—'],['最近 7 天入帳',last.length?nt(wk):'—']];
+const K=[['利潤（已填成本的商品）',ready?nt(pro):'—'],['利潤率',ready&&rev?(pro/rev*100).toFixed(1)+'%':'—'],['營收',L?nt(L.total):'—'],['最近 7 天入帳',last.length?nt(wk):'—']];
 $('dkpi').innerHTML=K.map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');
 const T=[];if(!has)T.push(['warn','還沒有訂單資料','匯入報表','data-go="import"']);
 if(has&&need)T.push(['warn',need.toLocaleString('en-US')+' 項商品還沒填成本','去填','data-go="profit" data-need="1"']);
@@ -729,7 +729,9 @@ if(!ds.length)T.push(['info','還沒匯入進帳 PDF','匯入','data-go="import"
 const lg=DB.logi2&&Object.keys(DB.logi2).length;if(has&&lg&&!(DB.cfg&&DB.cfg.shop))T.push(['info','物流費還沒分攤到訂單','設定','data-go="profit" data-set="1"']);
 if(has&&!lg)T.push(['info','還沒匯入物流明細（目前用 重量 × 每公斤運費 估）','匯入','data-go="import"']);
 $('todo').innerHTML=T.length?T.map(([c,t,b,a])=>'<li class="'+c+'"><span class="dot"></span><span class="tx">'+esc(t)+'</span><button type="button" class="ghost" '+a+'>'+b+'</button></li>').join(''):'<li class="ok"><span class="dot"></span><span class="tx">目前沒有待處理的事</span></li>';
-$('go_home').hidden=!has&&!ds.length}
+$('go_home').hidden=!has&&!ds.length;if((has||ds.length)&&gGet()!=='open'&&!$('guide').hidden&&!showGuide.forced)$('guide').hidden=true}
+
+let RZT;window.addEventListener('resize',()=>{clearTimeout(RZT);RZT=setTimeout(()=>{if(document.body.dataset.view==='income'&&!$('tcard').hidden)try{renderTrend()}catch(e){}},150)});
 
 // ---- 啟動（放最後，確保所有工具都已載入）----
 try{loadDB();if(DB.last&&DB.last.orders){const l=DB.last.orders;l.orderList=[];showOrders(l);$('out').hidden=false;msg('','')}renderHist();}catch(e){console.error(e);}try{let v0='home';try{v0=sessionStorage.getItem('dc_view')||'home'}catch(e){}showView(v0)}catch(e){console.error(e);msg('讀取上次的紀錄時出錯，可以按「清除本機紀錄」後重新匯入。','err')}
