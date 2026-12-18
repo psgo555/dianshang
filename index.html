@@ -305,6 +305,19 @@ main.wrap{padding:18px 14px 56px}
 
 #rcard>h2,#hcard>h2,#pcard>h2{display:none!important}
 #rcard,#hcard,#pcard{padding-top:20px}
+
+.head{align-items:flex-start!important}.hbtns{padding-top:4px!important}
+.rt{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.rt table{width:auto;min-width:100%}.rt th,.rt td{white-space:nowrap}
+@media (max-width:760px){
+.tbar{gap:10px 14px}.tbar input[type=search]{flex:1 1 100%;max-width:none}
+.tbar button.ghost{margin-left:auto}
+.pt.fz td:first-child{min-width:150px;width:150px}.skn{max-width:140px}
+.set>div{flex:1 1 100%}.set select,#s_shop{max-width:100%}
+.rk li{grid-template-columns:20px minmax(0,1fr) auto;gap:8px}
+}
+
+@media (min-width:761px){body{background:linear-gradient(90deg,var(--side) 212px,var(--bg) 212px)}.rt input{width:80px!important}}
 </style>
 <script>
 // ---- SHA1（同步，供 5 萬次迭代使用）----
