@@ -62,37 +62,39 @@ label{font-size:13px;color:var(--mute);display:block;text-align:left}input[type=
 button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:default}
 #msg{margin-top:12px;font-size:14px}.err{color:#c0392b}.ok{color:var(--acc)}
 </style>
-<div class="wrap" id="top"><div id="demobar" class="demobar" role="status" hidden><span><b>範例資料</b></span><button type="button" id="demo_exit">離開示範</button></div>
-<div class="head"><div><h1>匯入報表</h1><div class="sub">檔案只在你的電腦處理，不會上傳。</div></div><div class="hbtns"><button type="button" class="hl" id="theme_go" aria-label="切換深色／淺色模式"><svg id="ic_moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg id="ic_sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="theme_t">深色</span></button><button type="button" class="hl" id="guide_open"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>使用說明</button><button type="button" class="hl" id="demo_go"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>看示範</button></div></div>
+<div class="app"><aside class="side"><div class="brand">電商軍師</div><nav class="snav" aria-label="功能"><button type="button" data-go="home" data-k="1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>總覽</span></button><button type="button" data-go="import" data-k="2"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>匯入報表</span></button><button type="button" data-go="orders" data-k="3"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>訂單</span></button><button type="button" data-go="income" data-k="4"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>入帳</span></button><button type="button" data-go="rank" data-k="5"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span>商品排行</span></button><button type="button" data-go="profit" data-k="6"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15v2"/></svg><span>成本利潤</span></button><button type="button" data-go="history" data-k="7"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>匯入紀錄</span></button></nav><div class="sfoot"><button type="button" class="hl" id="theme_go" aria-label="切換深色／淺色模式"><svg id="ic_moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg id="ic_sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="theme_t">深色</span></button><button type="button" class="hl" id="guide_open"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>使用說明</button><button type="button" class="hl" id="demo_go"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>看示範</button></div></aside><main class="wrap" id="top"><div id="demobar" class="demobar" role="status" hidden><span><b>範例資料</b></span><button type="button" id="demo_exit">離開示範</button></div>
+<div class="head"><div><h1 id="ptitle">總覽</h1><div class="sub" id="psub"></div></div><div class="hbtns"><button type="button" id="top_import">匯入報表</button></div></div>
 <nav id="jump" aria-label="跳到區塊" hidden></nav><button type="button" id="totop" aria-label="回到最上方（快捷鍵 0）" title="回到最上方（0）" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<section class="card guide" id="guide" hidden><h2>怎麼用</h2>
+<section class="card guide" id="guide" data-view="home import" hidden><h2>怎麼用</h2>
 <ol class="steps">
 <li><b>下載報表</b><span>蝦皮賣家中心匯出訂單 Excel、進帳 PDF</span></li>
 <li><b>拖進來</b><span>不用分類，有密碼才會問</span></li>
 <li><b>填成本</b><span>利潤就會算出來</span></li>
 </ol>
 <div class="gbtns"><button type="button" id="guide_demo">看示範</button><button type="button" class="ghost" id="guide_close">知道了</button></div></section>
-<div class="card" id="drop"><div style="font-size:18px;font-weight:700">把蝦皮報表拖進來</div><div class="sub" style="margin:6px 0 0">可一次放多個，系統會自己分類。</div>
-<div class="row"><button id="pick" type="button">選擇檔案</button></div><input id="file" type="file" accept=".xlsx,.pdf" multiple hidden>
+<section id="dash" data-view="home"><div class="kpis" id="dkpi"></div><div class="card" id="dtodo"><h2>待處理</h2><ul class="todo" id="todo"></ul></div></section>
+<div class="card" id="vempty" data-view="orders income rank profit" hidden><div class="ve"><b>這裡還沒有資料</b><span>先匯入蝦皮報表，或看看範例資料。</span><div class="gbtns"><button type="button" data-go="import">匯入報表</button><button type="button" class="ghost" data-demo="1">看範例資料</button></div></div></div>
+<div class="card" id="drop" data-view="import"><div style="font-size:18px;font-weight:700">把蝦皮報表拖進來</div><div class="sub" style="margin:6px 0 0">可一次放多個，系統會自己分類。</div>
+<div class="row"><button id="pick" type="button">選擇檔案</button><button id="go_home" type="button" class="ghost" data-go="home" hidden>看總覽</button></div><input id="file" type="file" accept=".xlsx,.pdf" multiple hidden>
 <div id="pwbox" class="row" hidden><div><label for="pw" id="pwlab">這個檔案有密碼，請輸入</label><input id="pw" type="password" autocomplete="off"></div><button id="pwgo" type="button">繼續</button></div>
 <div id="msg" role="status" style="text-align:left;max-width:680px;margin:12px 0 0"></div></div>
-<div id="out" hidden>
+<div id="out" data-view="orders" hidden>
 <style>.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}.k .t{font-size:13px;color:var(--mute)}.k .v{font-size:26px;font-weight:700;white-space:nowrap}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}.li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .sk{overflow-x:auto}.sk .li{min-width:420px}.sk .nm{flex:1;min-width:0}.sk .nm small{display:block;color:var(--mute);font-size:12px;word-break:break-all}h2{font-size:16px;margin:0 0 8px}</style>
 <div class="kpis" id="kpis"></div><div class="two"><div class="card"><h2 id="h_days">出貨截止日</h2><div id="days"></div></div><div class="card sk"><h2 id="h_skus">SKU 待備貨件數</h2><div id="skus"></div></div></div></div>
-<div id="pout"></div>
+<div id="pout" data-view="import"></div>
 <style>.seg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border:0;border-radius:0;padding:6px 14px;font-size:14px;font-weight:500}.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
 #tbox{position:relative}#ttip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;z-index:2}#ttip b{display:block;margin-bottom:2px}
 textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font-size:14px;font-family:inherit}.rt td:nth-child(3){text-align:left}</style>
-<div id="tcard" class="card" style="margin-top:20px" hidden><h2>入帳趨勢</h2><div class="tctl"><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" id="tseg1"><button type="button" data-k="view" data-v="day">每日</button><button type="button" data-k="view" data-v="week">每週</button></div><div class="seg" id="tseg2"><button type="button" data-k="metric" data-v="net">錢包入帳</button><button type="button" data-k="metric" data-v="fee">平台手續費</button></div></div></div>
+<div id="tcard" class="card" data-view="income" hidden><h2>入帳趨勢</h2><div class="tctl"><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" id="tseg1"><button type="button" data-k="view" data-v="day">每日</button><button type="button" data-k="view" data-v="week">每週</button></div><div class="seg" id="tseg2"><button type="button" data-k="metric" data-v="net">錢包入帳</button><button type="button" data-k="metric" data-v="fee">平台手續費</button></div></div></div>
 <div class="sub" style="margin-bottom:8px" id="tsub"></div><div id="tbox"><div id="tchart"></div><div id="ttip" hidden></div></div>
 <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mute);font-size:14px">看表格</summary><div class="pt"><table id="ttab"></table></div></details></div>
 <style>.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}.good{background:rgba(15,118,110,.15);color:var(--acc)}.bad{background:rgba(180,83,9,.15);color:var(--warn)}
 .pt{overflow-x:auto}.pt table{border-collapse:collapse;min-width:640px;width:100%;font-size:14px}.pt th,.pt td{padding:8px 6px;text-align:right;border-top:1px solid var(--line)}.pt th:first-child,.pt td:first-child{text-align:left}.pt th{color:var(--mute);font-weight:500;border-top:0}</style>
-<div id="rcard" class="card" style="margin-top:20px" hidden><h2>商品排行</h2>
+<div id="rcard" class="card" data-view="rank" hidden><h2>商品排行</h2>
 <div class="rk2"><div><div class="rkh">銷量前 10</div><ol class="rk" id="rk_qty"></ol></div><div><div class="rkh">利潤前 10</div><ol class="rk" id="rk_pro"></ol></div></div></div>
-<div id="pcard" class="card" style="margin-top:20px" hidden><h2 style="margin-bottom:4px">成本與利潤（估算）</h2><div class="sub" style="margin-bottom:14px"><span id="p_lead">待出貨訂單</span>。成本預設人民幣，沒填的不算。</div>
+<div id="pcard" class="card" data-view="profit" hidden><h2 style="margin-bottom:4px">成本與利潤（估算）</h2><div class="sub" style="margin-bottom:14px"><span id="p_lead">待出貨訂單</span>。成本預設人民幣，沒填的不算。</div>
 <style>.set{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.set input,.set select,.pt input,.pt select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:14px}.set input{width:90px}.pt input{width:80px;text-align:right}.pt select{padding:7px 4px}.rt{font-size:13px;margin:8px 0 16px}.rt table{border-collapse:collapse}.rt td,.rt th{padding:4px 12px 4px 0;text-align:left;font-weight:400}.rt input{width:90px}</style>
 <details class="bulk" id="pset"><summary>運費、打包費、匯率設定</summary><div class="set" style="margin-top:10px"><div><label for="s_pack">貼單打包費（台幣／單）</label><input id="s_pack" type="number" min="0" step="any"></div><div><label for="s_fr">運費（每公斤）</label><input id="s_fr" type="number" min="0" step="any"> <select id="s_frc" aria-label="運費幣別"></select></div></div>
 <div class="set" style="margin-top:4px"><div style="min-width:280px"><label for="s_shop">物流費分攤（每月總運費按重量分給當月訂單）</label><select id="s_shop"></select></div></div><div class="sub" id="shopinfo"></div>
@@ -103,8 +105,8 @@ textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);bord
 <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button id="bk_go" type="button">套用成本</button><span class="sub" id="bk_msg" role="status" style="margin:0"></span></div></details>
 <div class="tbar"><input id="pf_q" type="search" placeholder="搜尋商品" aria-label="搜尋商品"><label class="ck"><input id="pf_need" type="checkbox"> 只看待補成本</label><label class="ck"><input id="pf_svc" type="checkbox"> 隱藏補差價連結</label><span class="sub" id="pf_n" style="margin:0"></span><button id="pf_csv" type="button" class="ghost">匯出 Excel</button></div>
 <div class="pt scroll fz"><table id="ptab"></table></div></div>
-<div class="card" id="hcard" style="margin-top:20px"><h2>匯入紀錄</h2><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div class="sub" style="margin:0;flex:1;min-width:240px">只存統計，不存買家資料。</div><button id="clear" type="button" style="background:transparent;color:var(--warn);border:1px solid var(--warn);padding:5px 12px;font-size:13px">清除本機紀錄</button></div><div id="hist" style="margin-top:8px"></div></div>
-</div>
+<div class="card" id="hcard" data-view="history"><h2>匯入紀錄</h2><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div class="sub" style="margin:0;flex:1;min-width:240px">只存統計，不存買家資料。</div><button id="clear" type="button" style="background:transparent;color:var(--warn);border:1px solid var(--warn);padding:5px 12px;font-size:13px">清除本機紀錄</button></div><div id="hist" style="margin-top:8px"></div></div>
+</main></div>
 <style>
 /* ---- 對帳單風格：試算表的格線與分頁標籤 ---- */
 :root{--bg:#f5f6f8;--card:#fff;--head:#eceef1;--ink:#1f2329;--mute:#6b7280;--line:#dcdfe4;--acc:#333b47;--warn:#c0392b;--btn:#fff;--bar:#3f7fc4}
@@ -261,6 +263,43 @@ button.hl:hover{background:var(--head);color:var(--ink)}
 
 :root[data-theme=light]{--bg:#f5f6f8;--card:#fff;--head:#eceef1;--ink:#1f2329;--mute:#6b7280;--line:#dcdfe4;--acc:#333b47;--warn:#c0392b;--btn:#fff;--bar:#3f7fc4;--line2:#e7e9ed;color-scheme:light}
 :root[data-theme=dark]{--bg:#121316;--card:#1b1d21;--head:#26292e;--ink:#e8eaed;--mute:#9aa0a8;--line:#30343a;--acc:#c5cad2;--warn:#f08c6a;--btn:#121316;--bar:#6ea6e6;--line2:#262a30;color-scheme:dark}
+
+/* ---- 後台版面 ---- */
+:root{--side:#1d2127;--side2:#2a2f37;--sidet:#a9b0ba}
+:root[data-theme=dark]{--side:#0b0c0e;--side2:#1c1f24}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--side:#0b0c0e;--side2:#1c1f24}}
+body{margin:0}
+.app{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;box-sizing:border-box;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:20px 12px 14px;z-index:15}
+.brand{font-weight:700;font-size:17px;letter-spacing:.06em;padding:0 12px 20px}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav button,.sfoot button.hl{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:38px;padding:0 12px;background:none;border:0;border-radius:6px;color:var(--sidet);font-weight:500;font-size:14px;letter-spacing:.02em}
+.snav button:hover,.sfoot button.hl:hover{background:var(--side2);color:#fff}
+.snav button[aria-current]{background:var(--side2);color:#fff;box-shadow:inset 3px 0 0 #fff}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--side2);padding-top:10px}
+.sfoot button.hl{height:34px;font-size:13px}
+main.wrap{max-width:1080px;width:100%;margin:0 auto;box-sizing:border-box;padding:26px 28px 72px}
+.head{margin-bottom:6px;align-items:center}.head h1{margin:0 0 2px}.hbtns{padding-top:0}
+#top_import{height:36px}
+#jump{display:none!important}
+[data-view]>.card,section[data-view]{margin-top:0}
+main.wrap>[data-view]+[data-view]{margin-top:16px}
+body[data-view=home] main [data-view]:not([data-view~=home]),body[data-view=import] main [data-view]:not([data-view~=import]),body[data-view=orders] main [data-view]:not([data-view~=orders]),body[data-view=income] main [data-view]:not([data-view~=income]),body[data-view=rank] main [data-view]:not([data-view~=rank]),body[data-view=profit] main [data-view]:not([data-view~=profit]),body[data-view=history] main [data-view]:not([data-view~=history]){display:none!important}
+#dash .kpis{margin:0 0 16px}
+.todo{list-style:none;margin:0;padding:0}.todo li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}.todo li:first-child{border-top:0;padding-top:2px}
+.todo .tx{flex:1}.todo .dot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}.todo .warn .dot{background:#d48a1e}.todo .bad .dot{background:var(--warn)}.todo .ok .dot{background:#2e9b62}
+.todo button{height:30px;font-size:13px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ve{display:flex;flex-direction:column;gap:6px;padding:8px 0}.ve span{color:var(--mute);font-size:14px;margin-bottom:8px}
+#vempty[hidden],#top_import[hidden],#go_home[hidden]{display:none!important}
+@media (max-width:760px){
+.app{grid-template-columns:1fr}
+.side{height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:6px;overflow-x:auto;scrollbar-width:none}.side::-webkit-scrollbar{display:none}
+.brand{padding:0 8px 0 4px;font-size:15px;white-space:nowrap}
+.snav{flex-direction:row}.snav button{width:auto;white-space:nowrap;height:34px;padding:0 10px}.snav button svg{display:none}
+.snav button[aria-current]{box-shadow:inset 0 -2px 0 #fff}
+.sfoot{flex-direction:row;margin:0 0 0 4px;border:0;padding:0}.sfoot button.hl{width:auto;white-space:nowrap}.sfoot #guide_open,.sfoot #demo_go{display:none}
+main.wrap{padding:18px 14px 56px}
+}
 </style>
 <script>
 // ---- SHA1（同步，供 5 萬次迭代使用）----
@@ -469,7 +508,7 @@ drawShops();autoSvc();$('ptab').querySelectorAll('input,select').forEach(el=>{el
 function updProfit(){if(!PR)return;const cf=DB.cfg,cny=rateOf('CNY',RATES),lg=DB.logistics||{},ord2={};let nship=0;const AL=allocShip(cny);for(const k in PR.calc.orders){const o=PR.calc.orders[k];ord2[k]=AL?{total:o.total,fee:o.fee,ship:AL.ship[k]||0}:(k in lg&&cny)?(nship++,{total:o.total,fee:o.fee,ship:lg[k]*cny}):o}PR.alloc=AL;const res=calcProfit(PR.calc.lines,ord2,DB.costs,cf,RATES);PR.res=res;let ready=0,rev=0,pro=0,loss=0;
 PR.skus.forEach((s,i)=>{const t=res[s.sku],pp=$('pp_'+i),pm=$('pm_'+i);if(!t||!t.ready){pp.textContent=t&&t.noRate?'缺匯率':'待補成本';pp.style.color='var(--warn)';pm.textContent='';return}
 ready++;rev+=t.rev;pro+=t.profit;if(t.profit<0)loss++;pp.textContent=m0(t.profit);pp.style.color=t.profit<0?'#c0392b':'';pm.textContent=(t.margin*100).toFixed(1)+'%'});
-$('psum').innerHTML=[['成本已填',ready+' / '+PR.skus.length+' 項'],['利潤','NT$'+m0(pro)],['利潤率',rev>0?(pro/rev*100).toFixed(1)+'%':'—'],['虧損商品',loss+' 項']].concat(PR.alloc?[['分攤物流費','NT$'+m0(PR.alloc.twd)]]:nship?[['已用實際物流費',nship+' 張訂單']]:[]).map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');applyFilter();shopInfo();renderRank()}
+$('psum').innerHTML=[['成本已填',ready+' / '+PR.skus.length+' 項'],['利潤','NT$'+m0(pro)],['利潤率',rev>0?(pro/rev*100).toFixed(1)+'%':'—'],['虧損商品',loss+' 項']].concat(PR.alloc?[['分攤物流費','NT$'+m0(PR.alloc.twd)]]:nship?[['已用實際物流費',nship+' 張訂單']]:[]).map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');applyFilter();shopInfo();renderRank();renderDash()}
 
 buildRates();liveRates();
 // ---- 入帳趨勢圖 ----
@@ -561,7 +600,7 @@ function drawJump(){const n=document.getElementById('jump');if(!n)return;const v
 var JLOCK=null;function goTo(id){const el=document.getElementById(id);if(!el||el.hidden)return;JLOCK={id:id==='top'?'':id,t:Date.now()+900};drawJump();el.scrollIntoView({block:'start'});if(id!=='top'){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#jump a');if(!a)return;e.preventDefault();a.blur();goTo(a.dataset.id)});window.addEventListener('scroll',()=>drawJump(),{passive:true});
 setInterval(drawJump,800);
-document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;const k={'1':'out','2':'tcard','3':'rcard','4':'pcard','5':'hcard','0':'top'}[e.key];if(!k)return;e.preventDefault();goTo(k)});
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;if(e.key==='0'){e.preventDefault();goTo('top');return}const b=document.querySelector('.snav button[data-k="'+e.key+'"]');if(!b)return;e.preventDefault();showView(b.dataset.go)});
 
 // ---- 成本表工具：補差價、篩選、批次貼上、匯出 ----
 const SVC_RE=/補差價|補運費|補郵|差價|湊單|凑单|補發鏈接|补发链接|定制鏈接|客訂鏈接|優先出貨/;
@@ -593,7 +632,7 @@ try{if(window.claude&&typeof window.claude.use==='function'){IN_VIEWER=true;wind
 // ---- 新手引導 與 示範資料（全部是假資料） ----
 function gSet(v){try{localStorage.setItem('dc_guide',v)}catch(e){}}function gGet(){try{return localStorage.getItem('dc_guide')}catch(e){return null}}
 function showGuide(on){$('guide').hidden=!on;if(on)$('guide').scrollIntoView({block:'start'})}
-$('guide_open').onclick=()=>showGuide($('guide').hidden);$('guide_close').onclick=()=>{gSet('done');showGuide(false)};
+$('guide_open').onclick=()=>{showView('home');showGuide(true)};$('guide_close').onclick=()=>{gSet('done');showGuide(false)};
 $('guide_demo').onclick=()=>{gSet('done');showGuide(false);loadDemo()};$('demo_go').onclick=loadDemo;$('demo_exit').onclick=()=>{try{localStorage.removeItem('dc_demo')}catch(e){}location.reload()};
 (function(){loadDB();if(!DB.history.length&&gGet()!=='done')$('guide').hidden=false})();
 function demoRows(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -613,7 +652,7 @@ const t=new Date();t.setDate(t.getDate()-1);const y=t.getFullYear()+'-'+String(t
 let s2=11;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
 for(let d=2;d<=29;d++){const k='2026-11-'+String(d).padStart(2,'0'),g=Math.round(6000+r2()*6000),fee=Math.round(g*0.115);DB.payouts[k]=g-fee;DB.payDetail[k]={net:g-fee,fee:-fee,gross:g}}
 DB.history.unshift({at:Date.now(),type:'進帳 PDF',period:'2026-11-02 – 2026-11-29',count:'28 筆撥款',note:'示範資料'});
-saveDB();RATES={};$('out').hidden=false;$('demobar').hidden=false;$('guide').hidden=true;msg('','');renderHist();scrollTo({top:0})}
+saveDB();RATES={};$('out').hidden=false;$('demobar').hidden=false;$('guide').hidden=true;msg('','');renderHist();showView('home')}
 
 // ---- 物流費按月分攤（不用對單號）----
 function logiShops(){const L=(DB&&DB.logi2)||{},sh={};for(const k in L){const [r,w,s,m]=L[k];const x=sh[s]=sh[s]||{n:0,rmb:0};x.n++;x.rmb+=r}return sh}
@@ -651,6 +690,29 @@ $('theme_go').onclick=()=>{const n=isDark()?'light':'dark';document.documentElem
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawTheme)}catch(e){}
 drawTheme();
 
+// ---- 版面：左側選單＋總覽 ----
+const VIEWS={home:['總覽','這個月的重點，和還沒做完的事'],import:['匯入報表','檔案只在你的電腦處理，不會上傳'],orders:['訂單','每天的單量與每個商品賣出的件數'],income:['入帳','蝦皮每天撥進錢包的金額'],rank:['商品排行','賣最多和最賺錢的商品'],profit:['成本利潤','填商品成本，算出每個商品賺多少'],history:['匯入紀錄','只存統計，不存買家資料']};
+const VMAIN={orders:'out',income:'tcard',rank:'rcard',profit:'pcard'};
+function showView(v){if(!VIEWS[v])v='home';document.body.dataset.view=v;$('ptitle').textContent=VIEWS[v][0];$('psub').textContent=VIEWS[v][1];
+document.querySelectorAll('.snav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===v));if(document.querySelector('.snav button[aria-current]'))document.querySelector('.snav button[aria-current]').setAttribute('aria-current','page');
+$('top_import').hidden=v==='import';$('vempty').hidden=!(VMAIN[v]&&$(VMAIN[v]).hidden);
+if(v==='income')try{renderTrend()}catch(e){}if(v==='home')renderDash();try{sessionStorage.setItem('dc_view',v)}catch(e){}scrollTo({top:0})}
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g&&!g.closest('#jump')){e.preventDefault();showView(g.dataset.go);if(g.dataset.need){$('pf_need').checked=true;applyFilter()}if(g.dataset.set)$('pset').open=true;return}const d=e.target.closest&&e.target.closest('[data-demo]');if(d)loadDemo()});
+function renderDash(){if(!DB)loadDB();const L=DB.last&&DB.last.orders,has=!!(PR&&PR.skus&&PR.skus.length);let ready=0,rev=0,pro=0,loss=0,need=0;
+if(has){const res=PR.res||{};PR.skus.forEach(s=>{const t=res[s.sku],sv=isSvc(s);if(t&&t.ready){if(!sv)ready++;rev+=t.rev;pro+=t.profit;if(t.profit<0&&!sv)loss++}else if(!sv)need++})}
+const ds=Object.keys(DB.payouts||{}).sort(),last=ds.slice(-7),wk=last.reduce((a,d)=>a+(DB.payouts[d]||0),0);
+const nt=v=>(v<0?'−':'')+'NT$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+const K=[['利潤（已填成本）',ready?nt(pro):'—'],['利潤率',ready&&rev?(pro/rev*100).toFixed(1)+'%':'—'],['營收',L?nt(L.total):'—'],['最近 7 天入帳',last.length?nt(wk):'—']];
+$('dkpi').innerHTML=K.map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');
+const T=[];if(!has)T.push(['warn','還沒有訂單資料','匯入報表','data-go="import"']);
+if(has&&need)T.push(['warn',need.toLocaleString('en-US')+' 項商品還沒填成本','去填','data-go="profit" data-need="1"']);
+if(loss)T.push(['bad',loss+' 項商品在虧錢','查看','data-go="profit"']);
+if(!ds.length)T.push(['info','還沒匯入進帳 PDF','匯入','data-go="import"']);
+const lg=DB.logi2&&Object.keys(DB.logi2).length;if(has&&lg&&!(DB.cfg&&DB.cfg.shop))T.push(['info','物流費還沒分攤到訂單','設定','data-go="profit" data-set="1"']);
+if(has&&!lg)T.push(['info','還沒匯入物流明細（目前用 重量 × 每公斤運費 估）','匯入','data-go="import"']);
+$('todo').innerHTML=T.length?T.map(([c,t,b,a])=>'<li class="'+c+'"><span class="dot"></span><span class="tx">'+esc(t)+'</span><button type="button" class="ghost" '+a+'>'+b+'</button></li>').join(''):'<li class="ok"><span class="dot"></span><span class="tx">目前沒有待處理的事</span></li>';
+$('go_home').hidden=!has&&!ds.length}
+
 // ---- 啟動（放最後，確保所有工具都已載入）----
-try{loadDB();if(DB.last&&DB.last.orders){const l=DB.last.orders;l.orderList=[];showOrders(l);$('out').hidden=false;msg('','')}renderHist();}catch(e){console.error(e);msg('讀取上次的紀錄時出錯，可以按「清除本機紀錄」後重新匯入。','err')}
+try{loadDB();if(DB.last&&DB.last.orders){const l=DB.last.orders;l.orderList=[];showOrders(l);$('out').hidden=false;msg('','')}renderHist();}catch(e){console.error(e);}try{let v0='home';try{v0=sessionStorage.getItem('dc_view')||'home'}catch(e){}showView(v0)}catch(e){console.error(e);msg('讀取上次的紀錄時出錯，可以按「清除本機紀錄」後重新匯入。','err')}
 </script></body></html>
