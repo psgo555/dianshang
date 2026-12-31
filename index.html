@@ -107,6 +107,9 @@ textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);bord
 <div class="pt scroll fz"><table id="ptab"></table></div></div>
 <div class="card" id="scard" data-view="history"><h2>店鋪</h2><div class="sub" style="margin:0 0 10px">每家店的資料分開存、分開算。</div><ul class="stl" id="stl"></ul>
 <div class="stadd"><input id="st_new" type="text" placeholder="新店鋪名稱" maxlength="30" aria-label="新店鋪名稱"><button type="button" id="st_add">新增店鋪</button></div><div class="sub" id="st_msg" role="status" style="margin:6px 0 0"></div></div>
+<div class="card" id="bcard" data-view="history"><h2>備份與還原</h2><div class="sub" style="margin:0 0 10px">換電腦或交接時，帶著備份檔就能接著用。</div>
+<div class="stadd"><button type="button" id="bk_save">下載備份</button><button type="button" class="ghost" id="bk_pick" style="margin-left:0">選備份檔還原</button><input id="bk_file" type="file" accept=".json,application/json" hidden></div>
+<div class="sub" id="bk_st" role="status" style="margin:8px 0 0"></div><div id="bk_ask" hidden><ul class="todo" id="bk_list"></ul><div class="stadd" style="margin-top:8px"><button type="button" id="bk_ok">確認還原</button><button type="button" class="ghost" id="bk_no" style="margin-left:0">取消</button></div></div></div>
 <div class="card" id="hcard" data-view="history"><h2>匯入紀錄</h2><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1"></div><button id="clear" type="button" style="background:transparent;color:var(--warn);border:1px solid var(--warn);padding:5px 12px;font-size:13px">清除本機紀錄</button></div><div id="hist" style="margin-top:8px"></div></div>
 </main></div>
 <style>
@@ -329,6 +332,8 @@ main.wrap{padding:18px 14px 56px}
 .stadd{display:flex;gap:8px;flex-wrap:wrap}.stadd input{flex:1;min-width:160px;max-width:280px}
 #scard{margin-bottom:16px}
 @media (max-width:760px){.store{padding:0;flex:none}.store select{width:auto;max-width:130px;height:32px}}
+
+#bcard{margin-bottom:16px}#bk_ask{margin-top:8px}#bk_ask[hidden]{display:none!important}
 </style>
 <script>
 // ---- SHA1（同步，供 5 萬次迭代使用）----
@@ -614,7 +619,7 @@ catch(e){logLine(0,nm+'：'+esc(e.message));return'bad'}}
 function needPw(f,wrong){PEND.push(f);$('pwbox').hidden=false;$('pwlab').textContent=(wrong?'密碼不正確，請再試一次：':'這個檔案有密碼，請輸入：')+PEND.map(x=>x.name).join('、');return'pw'}
 async function runFiles(list){const again=[];for(const f of list){if(await processOne(f)==='pw')again.push(f)}
 PEND=again;if(!PEND.length)$('pwbox').hidden=true;renderHist()}
-async function handleFiles(files){const list=[...files];if(!list.length)return;if(KEY!==STOREKEY){KEY=STOREKEY;DB=null;try{localStorage.removeItem('dc_demo')}catch(e){}$('demobar').hidden=true;$('out').hidden=true;$('pout').innerHTML=''}LOG=[];POUT='';$('pout').innerHTML='';PEND=[];$('pwbox').hidden=true;$('msg').textContent='讀取中…';await new Promise(r=>setTimeout(r,20));await runFiles(list)}
+async function handleFiles(files){const list=[...files];if(!list.length)return;const bj=list.find(f=>/\.json$/i.test(f.name));if(bj){showView('history');return askRestore(bj)}if(KEY!==STOREKEY){KEY=STOREKEY;DB=null;try{localStorage.removeItem('dc_demo')}catch(e){}$('demobar').hidden=true;$('out').hidden=true;$('pout').innerHTML=''}LOG=[];POUT='';$('pout').innerHTML='';PEND=[];$('pwbox').hidden=true;$('msg').textContent='讀取中…';await new Promise(r=>setTimeout(r,20));await runFiles(list)}
 $('pwgo').onclick=async()=>{const p=$('pw').value;if(!p)return;sessionPw=p;$('pw').value='';const list=PEND;PEND=[];LOG=LOG.filter(x=>x.indexOf('密碼')<0);await runFiles(list)};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('pwgo').onclick()};
 $('pick').onclick=()=>$('file').click();$('file').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
@@ -739,6 +744,7 @@ if(loss)T.push(['bad',loss+' 項商品在虧錢','查看','data-go="profit"']);
 if(!ds.length)T.push(['info','還沒匯入進帳 PDF','匯入','data-go="import"']);
 const lg=DB.logi2&&Object.keys(DB.logi2).length;if(has&&lg&&!(DB.cfg&&DB.cfg.shop))T.push(['info','物流費還沒分攤到訂單','設定','data-go="profit" data-set="1"']);
 if(has&&!lg)T.push(['info','還沒匯入物流明細（目前用 重量 × 每公斤運費 估）','匯入','data-go="import"']);
+if(has&&KEY===STOREKEY&&backupOld())T.push(['info',bkTime()?'超過 7 天沒備份了':'還沒備份過，清掉瀏覽紀錄資料就會不見','去備份','data-go="history"']);
 $('todo').innerHTML=T.length?T.map(([c,t,b,a])=>'<li class="'+c+'"><span class="dot"></span><span class="tx">'+esc(t)+'</span><button type="button" class="ghost" '+a+'>'+b+'</button></li>').join(''):'<li class="ok"><span class="dot"></span><span class="tx">目前沒有待處理的事</span></li>';
 $('go_home').hidden=!has&&!ds.length;if((has||ds.length)&&gGet()!=='open'&&!$('guide').hidden&&!showGuide.forced)$('guide').hidden=true}
 
@@ -771,6 +777,49 @@ let LOBS=null;
 function applyLang(){document.documentElement.lang=LANG;$('lang_t').textContent=LANG==='zh-Hans'?'繁體':'简体';
 if(LANG==='zh-Hans'){document.title=toS(document.title);convNode(document.body);if(!LOBS){LOBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')convNode(m.target);else m.addedNodes.forEach(convNode);if(m.type==='attributes')convNode(m.target)}});LOBS.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']})}}}
 $('lang_go').onclick=()=>{const n=LANG==='zh-Hans'?'zh-Hant':'zh-Hans';try{localStorage.setItem('dc_lang',n)}catch(e){}location.reload()};
+
+// ---- 備份與還原 ----
+function bkTime(){try{return Number(localStorage.getItem('dc_bak'))||0}catch(e){return 0}}
+function backupOld(){return Date.now()-bkTime()>7*864e5}
+function rawStore(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function hasData(d){return !!d&&(Object.keys(d.orders||{}).length>0||Object.keys(d.payouts||{}).length>0||Object.keys(d.costs||{}).length>0||Object.keys(d.logistics||{}).length>0||(d.history||[]).length>0)}
+function storeSum(d){return Object.keys(d.orders||{}).length.toLocaleString('en-US')+' 張訂單、'+Object.keys(d.payouts||{}).length+' 天入帳、'+Object.values(d.costs||{}).filter(c=>c&&c.cost!==undefined&&c.cost!=='').length.toLocaleString('en-US')+' 項成本'}
+function saveFile(name,text,type,say){
+const done=()=>say('已下載 '+name,true);
+if(DLNS){DLNS.save({filename:name,data:text}).then(done).catch(e=>{const c=e&&e.code;say(c==='declined'?'已取消。':c==='rate_limited'?'下載視窗還開著，稍後再按一次。':'這裡無法下載檔案，請改用網站版。')});return}
+if(IN_VIEWER){say('這個預覽畫面無法下載檔案，請改用網站版。');return}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);done()}
+const bkSay=t=>{$('bk_st').textContent=t};
+function doBackup(){const list=stores().map(x=>({n:x.n,d:rawStore(x.k)})).filter(x=>hasData(x.d));if(!list.length){bkSay('還沒有資料可以備份。');return}
+const t=new Date(),name='電商軍師備份_'+dStr(t).replace(/-/g,'')+'.json';
+saveFile(name,JSON.stringify({app:'dianshang',v:1,at:t.getTime(),stores:list}),'application/json',(m,ok)=>{if(ok){try{localStorage.setItem('dc_bak',String(Date.now()))}catch(e){}m+='（'+list.length+' 家店）'}bkSay(m)})}
+// 備份檔可能被改過：只留資料，不讓任何標籤或奇怪的值進到畫面
+function cleanVal(v,d){if(d>8)return null;if(typeof v==='string')return v.replace(/[<>]/g,'');if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;
+if(Array.isArray(v))return v.map(x=>cleanVal(x,d+1));if(typeof v==='object'){const o={};for(const k of Object.keys(v)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;o[k.replace(/[<>]/g,'')]=cleanVal(v[k],d+1)}return o}return null}
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function cleanStore(d){if(!isObj(d))return null;d=cleanVal(d,0);for(const k of ['orders','payouts','payDetail','costs','logistics','logi2','rt','last','cfg'])if(d[k]!==undefined&&!isObj(d[k]))delete d[k];if(!Array.isArray(d.history))d.history=[];d.history=d.history.filter(isObj);
+const numS=x=>x===undefined||x===null||x===''||!isFinite(Number(x))?'':String(x);
+for(const k in d.costs||{}){const c=d.costs[k];if(!isObj(c)){delete d.costs[k];continue}c.cost=numS(c.cost);c.wt=numS(c.wt);if(!CURS.includes(c.cur))c.cur='CNY'}
+for(const c in d.rt||{}){if(!CURS.includes(c)||!isObj(d.rt[c])){delete d.rt[c];continue}for(const k in d.rt[c])if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!(Number(d.rt[c][k])>0))delete d.rt[c][k];else d.rt[c][k]=Number(d.rt[c][k])}
+return hasData(d)?d:null}
+let BKP=null;
+function closeAsk(){BKP=null;$('bk_ask').hidden=true;$('bk_file').value=''}
+async function askRestore(f){closeAsk();let j=null;try{j=JSON.parse(new TextDecoder().decode(await f.arrayBuffer()))}catch(e){}
+if(!j||j.app!=='dianshang'||!Array.isArray(j.stores)){bkSay('這不是電商軍師的備份檔。');return}
+if(j.v!==1){bkSay('這份備份來自較新的版本，請先更新頁面。');return}
+const cur=stores(),used=new Set(),plan=[];
+for(const x of j.stores){const d=cleanStore(x&&x.d);if(!d)continue;const n=(String(x.n||'').replace(/[<>]/g,'').trim()||'還原的店').slice(0,30);
+let t=cur.find(c=>c.n===n&&!used.has(c.k))||null;if(!t){const e=cur.find(c=>c.k==='dc_v1'&&!used.has(c.k)&&!hasData(rawStore(c.k))&&!j.stores.some(y=>y&&y.n===c.n));if(e)t=e}
+if(t)used.add(t.k);plan.push({n,d,k:t?t.k:null,over:!!t&&hasData(rawStore(t.k))})}
+if(!plan.length){bkSay('這份備份裡沒有資料。');return}
+BKP=plan;const at=new Date(Number(j.at));bkSay(isNaN(at)?'備份內容：':'備份日期 '+dStr(at)+'，內容：');
+$('bk_list').innerHTML=plan.map(x=>'<li class="'+(x.over?'bad':'ok')+'"><span class="dot"></span><span class="tx"><b>'+esc(x.n)+'</b>　'+storeSum(x.d)+(x.over?'<br><span class="err">會蓋掉這台電腦上同名店鋪的資料</span>':'')+'</span></li>').join('');$('bk_ask').hidden=false}
+function doRestore(){if(!BKP)return;const a=stores(),old={},plan=BKP;let first=null;
+try{for(const x of plan){let k=x.k;if(!k){let i=1;while(a.some(y=>y.k==='dc_s'+i))i++;k='dc_s'+i;a.push({k,n:x.n})}else a.find(y=>y.k===k).n=x.n;first=first||k;if(!(k in old))old[k]=localStorage.getItem(k);localStorage.setItem(k,JSON.stringify(x.d))}
+localStorage.setItem('dc_stores',JSON.stringify(a))}
+catch(e){for(const k in old){try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}catch(e2){}}closeAsk();bkSay('瀏覽器空間不夠，沒有還原，原本的資料沒動。');return}
+switchStore(first)}
+$('bk_save').onclick=doBackup;$('bk_pick').onclick=()=>$('bk_file').click();$('bk_file').onchange=()=>{const f=$('bk_file').files[0];if(f)askRestore(f)};$('bk_ok').onclick=doRestore;$('bk_no').onclick=()=>{closeAsk();bkSay('已取消，資料沒有變動。')};
 
 // ---- 啟動（放最後，確保所有工具都已載入）----
 try{loadDB();if(DB.last&&DB.last.orders){const l=DB.last.orders;l.orderList=[];showOrders(l);$('out').hidden=false;msg('','')}renderHist();}catch(e){console.error(e);}try{let v0='home';try{v0=sessionStorage.getItem('dc_view')||'home'}catch(e){}showView(v0)}catch(e){console.error(e);msg('讀取上次的紀錄時出錯，可以按「清除本機紀錄」後重新匯入。','err')}
