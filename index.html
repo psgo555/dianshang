@@ -74,7 +74,7 @@ button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 
 <div class="gbtns"><button type="button" id="guide_demo">看示範</button><button type="button" class="ghost" id="guide_close">知道了</button></div></section>
 <section id="dash" data-view="home"><div class="kpis" id="dkpi"></div><div class="card" id="dtodo"><h2>待處理</h2><ul class="todo" id="todo"></ul></div></section>
 <div class="card" id="vempty" data-view="orders income rank profit" hidden><div class="ve"><b>這裡還沒有資料</b><span>先匯入蝦皮報表，或看看範例資料。</span><div class="gbtns"><button type="button" data-go="import">匯入報表</button><button type="button" class="ghost" data-demo="1">看範例資料</button></div></div></div>
-<div class="card" id="drop" data-view="import"><div style="font-size:18px;font-weight:700">把蝦皮報表拖進來</div><div class="sub" style="margin:6px 0 0">可一次放多個，系統會自己分類。</div>
+<div class="card" id="drop" data-view="import"><div style="font-size:18px;font-weight:700">把蝦皮報表拖進來</div><div class="sub" style="margin:6px 0 0">可一次放多個，系統會自己分類。也支援 UpSeller ERP 匯出的銷售數據、發票明細。</div>
 <div class="row"><button id="pick" type="button">選擇檔案</button><button id="go_home" type="button" class="ghost" data-go="home" hidden>看總覽</button></div><input id="file" type="file" accept=".xlsx,.pdf" multiple hidden>
 <div id="pwbox" class="row" hidden><div><label for="pw" id="pwlab">這個檔案有密碼，請輸入</label><input id="pw" type="password" autocomplete="off"></div><button id="pwgo" type="button">繼續</button></div>
 <div id="msg" role="status" style="text-align:left;max-width:680px;margin:12px 0 0"></div></div>
@@ -476,13 +476,14 @@ let STOREKEY='dc_v1';try{const c=localStorage.getItem('dc_cur');if(c&&/^dc_(v1|s
 const hashId=id=>hexOf(sha1(new TextEncoder().encode('s1|'+id))).slice(0,16);
 function loadDB(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}DB=DB||{};DB.orders=DB.orders||{};DB.payouts=DB.payouts||{};DB.history=DB.history||[];DB.payDetail=DB.payDetail||{};return DB}
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){return false}}
-function showOrders(r){const D=r.kind==='done';$('h_days').textContent=D?'訂單完成日':'出貨截止日';$('h_skus').textContent=D?'SKU 已售件數（已扣退貨）':'SKU 待備貨件數';$('p_lead').textContent=D?'已完成訂單，已扣退貨':'待出貨訂單';$('kpis').innerHTML=(D?[['已完成單數',r.orders+' 張'],['商品明細筆數',r.lines+' 筆'],['營收（已扣退款）',nt(r.total)],['退貨 '+(r.refOrders||0)+' 張','−'+nt(r.refAmt||0)],['鑑賞期內',(r.inPeriod||0)+' 張']]:[['待出貨單數',r.orders+' 張'],['商品明細筆數',r.lines+' 筆'],['訂單商品金額',nt(r.total)],['平均訂單商品金額',nt(r.avg)]]).map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');
-$('days').innerHTML=fold(Object.entries(r.byDay).sort().map(([k,v])=>'<div class="li"><span>'+esc(k)+'</span><b>'+v+' 單</b></div>'),'天');
+function showOrders(r){if(r.kind==='erp'){showErp(r);return}const D=r.kind==='done';$('h_days').textContent=D?'訂單完成日':'出貨截止日';$('h_skus').textContent=D?'SKU 已售件數（已扣退貨）':'SKU 待備貨件數';$('p_lead').textContent=D?'已完成訂單，已扣退貨':'待出貨訂單';$('kpis').innerHTML=(D?[['已完成單數',r.orders+' 張'],['商品明細筆數',r.lines+' 筆'],['營收（已扣退款）',nt(r.total)],['退貨 '+(r.refOrders||0)+' 張','−'+nt(r.refAmt||0)],['鑑賞期內',(r.inPeriod||0)+' 張']]:[['待出貨單數',r.orders+' 張'],['商品明細筆數',r.lines+' 筆'],['訂單商品金額',nt(r.total)],['平均訂單商品金額',nt(r.avg)]]).map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');
+drawLists(r)}
+function drawLists(r){$('days').innerHTML=fold(Object.entries(r.byDay).sort().map(([k,v])=>'<div class="li"><span>'+esc(k)+'</span><b>'+v+' 單</b></div>'),'天');
 $('skus').innerHTML=fold(r.skus.map(s=>'<div class="li"><span class="nm" title="'+esc((s.name+' '+s.spec).trim())+'"><span class="nt">'+esc((s.name+' '+s.spec).trim()||s.sku)+'</span><small>'+esc(s.sku)+'</small></span><b>'+s.qty+'</b></div>'),'項');
 }
 function saveOrders(r,name){loadDB();let nw=0,same=0,chg=0;for(const [id,t] of r.orderList){const k=hashId(id);if(!(k in DB.orders))nw++;else if(DB.orders[k]===t)same++;else chg++;DB.orders[k]=t}
-const days=Object.keys(r.byDay).sort();DB.last={calc:{lines:r.lineList.map(l=>[hashId(l[0]),l[1],l[2],l[3]]),orders:Object.fromEntries(r.orderList.map(([id,t,f,mm])=>[hashId(id),{total:t,fee:f,m:mm||''}]))},orders:{kind:r.kind,refOrders:r.refOrders,refAmt:r.refAmt,inPeriod:r.inPeriod,orders:r.orders,lines:r.lines,total:r.total,avg:r.avg,byDay:r.byDay,skus:r.skus.map(s=>({sku:s.sku,name:s.name,spec:s.spec,qty:s.qty})),mismatch:r.mismatch.length}};
-DB.history.unshift({at:Date.now(),type:r.kind==='done'?'已完成 Excel':'待出貨 Excel',period:days.length?days[0]+' – '+days[days.length-1]:'',count:r.orders+' 單 / '+r.lines+' 筆',note:'新增 '+nw+'、重複 '+same+(chg?'、金額異動 '+chg:'')});DB.history=DB.history.slice(0,50);
+const days=Object.keys(r.byDay).sort();DB.last={calc:{lines:r.lineList.map(l=>[hashId(l[0]),l[1],l[2],l[3]]),orders:Object.fromEntries(r.orderList.map(([id,t,f,mm,sp])=>[hashId(id),sp===undefined?{total:t,fee:f,m:mm||''}:{total:t,fee:f,m:mm||'',ship:sp}]))},orders:{kind:r.kind,cur:r.cur,fee:r.fee,ship:r.ship,refOrders:r.refOrders,refAmt:r.refAmt,inPeriod:r.inPeriod,orders:r.orders,lines:r.lines,total:r.total,avg:r.avg,byDay:r.byDay,skus:r.skus.map(s=>({sku:s.sku,name:s.name,spec:s.spec,qty:s.qty})),mismatch:r.mismatch.length}};
+DB.history.unshift({at:Date.now(),type:r.kind==='erp'?'ERP 銷售數據':r.kind==='done'?'已完成 Excel':'待出貨 Excel',period:days.length?days[0]+' – '+days[days.length-1]:'',count:r.orders+' 單 / '+r.lines+' 筆',note:'新增 '+nw+'、重複 '+same+(chg?'、金額異動 '+chg:'')});DB.history=DB.history.slice(0,50);
 const ok=saveDB();return '新增 '+nw+' 張、已匯入過 '+same+' 張'+(chg?'、金額與上次不同 '+chg+' 張（請核對）':'')+(ok?'':'（此瀏覽器無法儲存紀錄）')}
 function savePayout(r){loadDB();let nw=0,same=0,chg=0;for(const d of r.days){const o=DB.payouts[d.date];if(o===undefined)nw++;else if(o===d.net)same++;else chg++;DB.payouts[d.date]=d.net;DB.payDetail[d.date]={net:d.net,fee:d.commission+d.otherFee+d.payFee,gross:d.gross}}
 DB.history.unshift({at:Date.now(),type:'進帳 PDF',period:r.from+' – '+r.to,count:r.days.length+' 筆撥款',note:'新增 '+nw+'、重複 '+same+(chg?'、金額異動 '+chg:'')});DB.history=DB.history.slice(0,50);saveDB();return{nw,same,chg}}
@@ -539,10 +540,10 @@ $('s_pack').oninput=()=>{cf.pack=Number($('s_pack').value)||0;saveDB();updProfit
 drawRates();
 $('ptab').innerHTML='<tr><th>商品</th><th>件數</th><th>單位成本</th><th>幣別</th><th>重量(kg)</th><th>利潤</th><th>利潤率</th></tr>'+PR.skus.map((s,i)=>{const c=DB.costs[s.sku]||{};return '<tr data-i="'+i+'"><td>'+(isSvc(s)?'<span class="chip">補差價</span>':'')+'<div style="word-break:break-all" title="'+esc((s.name+' '+s.spec).trim())+'">'+esc((s.name+' '+s.spec).trim()||s.sku)+'</div><small class="skn">'+esc(s.sku)+'</small></td><td>'+s.qty+'</td><td><input data-i="'+i+'" data-f="cost" type="number" min="0" step="any" value="'+(c.cost??'')+'" aria-label="單位成本"></td><td><select data-i="'+i+'" data-f="cur" aria-label="成本幣別">'+CURS.map(u=>'<option value="'+u+'"'+((c.cur||'CNY')===u?' selected':'')+'>'+u+'</option>').join('')+'</select></td><td><input data-i="'+i+'" data-f="wt" type="number" min="0" step="any" value="'+(c.wt??'')+'" aria-label="重量"></td><td id="pp_'+i+'"></td><td id="pm_'+i+'"></td></tr>'}).join('');
 drawShops();autoSvc();$('ptab').querySelectorAll('input,select').forEach(el=>{el.oninput=el.onchange=()=>{const k=PR.skus[el.dataset.i].sku,c=DB.costs[k]=DB.costs[k]||{};c[el.dataset.f]=el.value;delete c.auto;saveDB();updProfit()}});bindTools();updProfit()}
-function updProfit(){if(!PR)return;const cf=DB.cfg,cny=rateOf('CNY',RATES),lg=DB.logistics||{},ord2={};let nship=0;const AL=allocShip(cny);for(const k in PR.calc.orders){const o=PR.calc.orders[k];ord2[k]=AL?{total:o.total,fee:o.fee,ship:AL.ship[k]||0}:(k in lg&&cny)?(nship++,{total:o.total,fee:o.fee,ship:lg[k]*cny}):o}PR.alloc=AL;const res=calcProfit(PR.calc.lines,ord2,DB.costs,cf,RATES);PR.res=res;let ready=0,rev=0,pro=0,loss=0;
+function updProfit(){if(!PR)return;const cf=DB.cfg,cny=rateOf('CNY',RATES),lg=DB.logistics||{},ord2={};let nship=0;const LO=DB.last.orders,ERP=LO.kind==='erp',ert=ERP?rateOf(LO.cur,RATES)||0:1,tx=DB.tax||{};let taxT=0;const AL=ERP?null:allocShip(cny);if(ERP)for(const k in PR.calc.orders){const o=PR.calc.orders[k],t=Number(tx[k])||0;taxT+=t*ert;ord2[k]={total:o.total*ert,fee:(o.fee+t)*ert,ship:(o.ship||0)*ert}}else for(const k in PR.calc.orders){const o=PR.calc.orders[k];ord2[k]=AL?{total:o.total,fee:o.fee,ship:AL.ship[k]||0}:(k in lg&&cny)?(nship++,{total:o.total,fee:o.fee,ship:lg[k]*cny}):o}PR.alloc=AL;const res=calcProfit(PR.calc.lines,ord2,DB.costs,ERP?{...cf,pack:0}:cf,RATES);PR.res=res;let ready=0,rev=0,pro=0,loss=0;
 PR.skus.forEach((s,i)=>{const t=res[s.sku],pp=$('pp_'+i),pm=$('pm_'+i);if(!t||!t.ready){pp.textContent=t&&t.noRate?'缺匯率':'待補成本';pp.style.color='var(--warn)';pm.textContent='';return}
 ready++;rev+=t.rev;pro+=t.profit;if(t.profit<0)loss++;pp.textContent=m0(t.profit);pp.style.color=t.profit<0?'#c0392b':'';pm.textContent=(t.margin*100).toFixed(1)+'%'});
-$('psum').innerHTML=[['成本已填',ready+' / '+PR.skus.length+' 項'],['利潤','NT$'+m0(pro)],['利潤率',rev>0?(pro/rev*100).toFixed(1)+'%':'—'],['虧損商品',loss+' 項']].concat(PR.alloc?[['分攤物流費','NT$'+m0(PR.alloc.twd)]]:nship?[['已用實際物流費',nship+' 張訂單']]:[]).map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');applyFilter();shopInfo();renderRank();renderDash()}
+$('psum').innerHTML=[['成本已填',ready+' / '+PR.skus.length+' 項'],['利潤','NT$'+m0(pro)],['利潤率',rev>0?(pro/rev*100).toFixed(1)+'%':'—'],['虧損商品',loss+' 項']].concat(ERP?[['發票稅金',taxT?'NT$'+m0(taxT):'未匯入']]:PR.alloc?[['分攤物流費','NT$'+m0(PR.alloc.twd)]]:nship?[['已用實際物流費',nship+' 張訂單']]:[]).map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');applyFilter();shopInfo();renderRank();renderDash()}
 
 buildRates();liveRates();
 // ---- 入帳趨勢圖 ----
@@ -605,6 +606,38 @@ return '<div class="card" style="margin-top:14px"><h2>物流費用（人民幣�
 (r.zero?'<div class="sub">'+r.zero+' 筆重量為 0，請跟物流商確認。</div>':'')+
 '<div class="pt"><table><tr><th>快遞類別</th><th>筆數</th><th>物流費（人民幣）</th></tr>'+Object.entries(r.by).sort((a,b)=>b[1].rmb-a[1].rmb).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v.n+'</td><td>¥'+rn(v.rmb)+'</td></tr>').join('')+'</table></div></div>'}
 
+// ---- ERP（UpSeller）銷售數據、發票明細：只讀金額與商品欄位，不讀買家欄位 ----
+const ERP_H=['平台订单号','预估卖家收入','佣金总额','产品数量'],INV_H=['平台订单号','CFOP','计税金额'];
+const CSYM={'R$':'BRL','BRL':'BRL','NT$':'TWD','TWD':'TWD','CNY':'CNY','RMB':'CNY','US$':'USD','USD':'USD','JPY':'JPY','VND':'VND','₫':'VND','RUB':'RUB','₽':'RUB'};
+const CSHOW={BRL:'R$',TWD:'NT$',CNY:'¥',USD:'US$',JPY:'JP¥',VND:'₫',RUB:'₽'};
+const eNum=v=>{const n=Number(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const r2=n=>Math.round(n*100)/100;
+function findHead(rows,need){for(let i=0;i<Math.min(rows.length,10);i++){const h=(rows[i]||[]).map(x=>String(x??'').trim());if(need.every(k=>h.includes(k)))return i}return -1}
+function analyzeErp(rows){const h=findHead(rows,ERP_H),H=rows[h].map(x=>String(x??'').trim()),c=k=>H.indexOf(k),g=(r,k)=>c(k)<0?'':String(r[c(k)]??'').trim();
+const os=new Map(),skus=new Map(),curs=new Set(),plats=new Set(),byDay={},can=new Set();let lines=0;
+for(let i=h+1;i<rows.length;i++){const r=rows[i],id=g(r,'平台订单号');if(!id)continue;lines++;if(g(r,'币种'))curs.add(g(r,'币种'));if(g(r,'平台'))plats.add(g(r,'平台'));
+if(/取消/.test(g(r,'售后/取消/退款'))||/取消/.test(g(r,'订单状态')))can.add(id);
+const o=os.get(id)||{t:0,f:0,s:0,d:g(r,'下单时间').slice(0,10),ls:[]};os.set(id,o);
+// 同一張訂單有多列時，金額只寫在第一列
+o.t+=eNum(g(r,'产品总金额'))+eNum(g(r,'折扣&优惠券'));o.f-=eNum(g(r,'佣金总额'));o.s-=eNum(g(r,'买家运费'))+eNum(g(r,'总运费'));
+o.ls.push([g(r,'SKU')||g(r,'产品ID')||g(r,'产品标题'),eNum(g(r,'产品数量')),eNum(g(r,'单价')),g(r,'产品标题')])}
+if(curs.size!==1)return{error:curs.size?'這份 ERP 報表混了多種幣別，請一家店匯出一份':'這份 ERP 報表沒有幣別'};
+const sym=[...curs][0],cur=CSYM[sym];if(!cur)return{error:'還不支援這個幣別（'+sym+'）'};
+const orderList=[],lineList=[];let total=0,fee=0,ship=0;
+for(const [id,o] of os){if(can.has(id))continue;total+=o.t;fee+=o.f;ship+=o.s;orderList.push([id,r2(o.t),r2(o.f),o.d.slice(0,7),r2(o.s)]);const d=o.d||'未填';byDay[d]=(byDay[d]||0)+1;
+for(const [k,q,p,n] of o.ls){if(!(q>0))continue;lineList.push([id,k,q,p]);const s=skus.get(k)||{sku:k,name:n,spec:'',qty:0};s.qty+=q;skus.set(k,s)}}
+if(!orderList.length)return{error:'這份 ERP 報表沒有有效訂單'};
+return{kind:'erp',cur,plat:[...plats].join('、')||'ERP',orders:orderList.length,lines,total:r2(total),fee:r2(fee),ship:r2(ship),avg:r2(total/orderList.length),refOrders:can.size,refAmt:0,inPeriod:0,byDay,orderList,lineList,skus:[...skus.values()].sort((a,b)=>b.qty-a.qty),mismatch:[]}}
+function showErp(r){const y=CSHOW[r.cur]||'',f=v=>(v<0?'−':'')+y+Math.abs(Math.round(v)).toLocaleString('en-US');$('h_days').textContent='下單日';$('h_skus').textContent='SKU 已售件數（不含取消）';$('p_lead').textContent='ERP 訂單，不含已取消。佣金和平台運費用實際金額；頭程運費請加進商品成本';
+$('kpis').innerHTML=[['有效訂單',r.orders+' 張'],['已取消',(r.refOrders||0)+' 張'],['營收',f(r.total)],['平台佣金',f(-r.fee)],['平台運費',f(-r.ship)]].map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');drawLists(r)}
+const TAXC=['Vlr.ICMS','Vlr.ST','Vlr.FCP-ST','Valr.IPI','Vlr.PIS','Vlr.COFINS'];
+function analyzeInv(rows){const h=findHead(rows,INV_H),H=rows[h].map(x=>String(x??'').trim()),c=k=>H.indexOf(k),items=[],days=[];let sale=0,ret=0,st=0,rt=0;
+for(let i=h+1;i<rows.length;i++){const r=rows[i],id=String(r[c('平台订单号')]??'').trim();if(!id)continue;const back=/return/i.test(String(r[c('类型')]??''))||String(r[c('动作')]??'')==='入库',t=TAXC.reduce((a,k)=>a+(c(k)<0?0:eNum(r[c(k)])),0);
+if(back){ret++;rt+=t}else{sale++;st+=t}items.push([id,back?-t:t]);const d=String(r[c('日期')]??'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d))days.push(d)}
+days.sort();return{items,n:sale+ret,sale,ret,st,rt,from:days[0]||'',to:days[days.length-1]||''}}
+function saveInv(v){loadDB();const add={};for(const [id,t] of v.items){const k=hashId(id);add[k]=(add[k]||0)+t}DB.tax=DB.tax||{};for(const k in add)DB.tax[k]=Math.max(0,r2(add[k]));
+DB.history.unshift({at:Date.now(),type:'ERP 發票明細',period:v.from?v.from+' – '+v.to:'',count:v.n+' 張',note:'銷貨 '+v.sale+'、退貨 '+v.ret});DB.history=DB.history.slice(0,50);saveDB()}
+function invCard(v){const f=n=>'R$'+Math.round(n).toLocaleString('en-US');return '<div class="card" style="margin-top:14px"><h2>ERP 發票明細</h2><div class="kpis"><div class="card k"><div class="t">銷貨發票</div><div class="v">'+v.sale+' 張</div></div><div class="card k"><div class="t">退貨發票</div><div class="v">'+v.ret+' 張</div></div><div class="card k"><div class="t">銷貨稅金</div><div class="v">'+f(v.st)+'</div></div><div class="card k"><div class="t">退貨沖回</div><div class="v">−'+f(v.rt)+'</div></div></div><div class="sub">稅金會按訂單號扣進利潤。</div></div>'}
 // 回傳 'ok' | 'pw'（需要密碼）| 'bad'
 async function processOne(f){const nm=esc(f.name);let u;try{u=new Uint8Array(await f.arrayBuffer())}catch(e){logLine(0,nm+'：無法讀取檔案');return'bad'}
 const kind=sniff(u);
@@ -613,7 +646,9 @@ if(kind==='pdf'){let lines;try{lines=await pdfLines(u.slice().buffer,sessionPw)}
 const r=parsePayout(lines);if(r.error)throw new Error('這份 PDF 看起來不是蝦皮進帳報表（'+r.error+'）');POUT+=payoutCard(r);$('pout').innerHTML=POUT;logLine(1,nm+'：進帳報表，'+r.days.length+' 筆撥款，錢包入帳 NT$'+money(r.net));return'ok'}
 let rows;if(kind==='ole'){if(!sessionPw)return needPw(f,false);try{rows=await readXlsx(decryptOffice(u,sessionPw))}catch(e){if(e.message==='密碼錯誤')return needPw(f,true);throw e}}else rows=await readXlsx(u);
 if(isLogistics(rows)){const lr=analyzeLogistics(rows);if(lr.error)throw new Error(lr.error);const sv=saveLogistics(lr);POUT+=logiCard(lr,sv);$('pout').innerHTML=POUT;logLine(1,nm+'：物流對帳明細，'+lr.n+' 筆，合計 ¥'+Math.round(lr.rmb).toLocaleString('en-US'));return'ok'}
-const r=analyze(rows);if(r.error)throw new Error('這份 Excel 看起來不是蝦皮待出貨報表或物流明細（'+r.error+'）');
+if(findHead(rows,INV_H)>=0){const v=analyzeInv(rows),m=saveInv(v);POUT+=invCard(v,m);$('pout').innerHTML=POUT;logLine(1,nm+'：ERP 發票明細 '+v.n+' 張');return'ok'}
+if(findHead(rows,ERP_H)>=0){const r=analyzeErp(rows);if(r.error)throw new Error(r.error);loadDB();const o=DB.last&&DB.last.orders,mix=o&&(o.kind==='erp')===false;showOrders(r);saveOrders(r,f.name);$('out').hidden=false;logLine(1,nm+'：ERP 銷售數據，'+esc(r.plat)+' '+r.orders+' 張'+(mix?'。這家店原本是蝦皮報表，已換成這份；建議不同店分開建立店鋪':''));return'ok'}
+const r=analyze(rows);if(r.error)throw new Error('認不出這份 Excel（'+r.error+'）');
 showOrders(r);const dd=saveOrders(r,f.name);$('out').hidden=false;logLine(1,nm+'：'+(r.kind==='done'?'已完成訂單':'待出貨訂單')+' '+r.orders+' 張');return'ok'}
 catch(e){logLine(0,nm+'：'+esc(e.message));return'bad'}}
 function needPw(f,wrong){PEND.push(f);$('pwbox').hidden=false;$('pwlab').textContent=(wrong?'密碼不正確，請再試一次：':'這個檔案有密碼，請輸入：')+PEND.map(x=>x.name).join('、');return'pw'}
@@ -736,14 +771,16 @@ function renderDash(){if(!DB)loadDB();const L=DB.last&&DB.last.orders,has=!!(PR&
 if(has){const res=PR.res||{};PR.skus.forEach(s=>{const t=res[s.sku],sv=isSvc(s);if(t&&t.ready){ready++;rev+=t.rev;pro+=t.profit;if(t.profit<0&&!sv)loss++}else if(!sv)need++})}
 const ds=Object.keys(DB.payouts||{}).sort(),last=ds.slice(-7),wk=last.reduce((a,d)=>a+(DB.payouts[d]||0),0);
 const nt=v=>(v<0?'−':'')+'NT$'+Math.abs(Math.round(v)).toLocaleString('en-US');
-const K=[['利潤（已填成本的商品）',ready?nt(pro):'—'],['利潤率',ready&&rev?(pro/rev*100).toFixed(1)+'%':'—'],['營收',L?nt(L.total):'—'],['最近 7 天入帳',last.length?nt(wk):'—']];
+const K=[['利潤（已填成本的商品）',ready?nt(pro):'—'],['利潤率',ready&&rev?(pro/rev*100).toFixed(1)+'%':'—'],['營收',L?nt(L.total*(L.kind==='erp'?rateOf(L.cur,RATES)||0:1)):'—'],['最近 7 天入帳',last.length?nt(wk):'—']];
 $('dkpi').innerHTML=K.map(([t,v])=>'<div class="card k"><div class="t">'+t+'</div><div class="v">'+v+'</div></div>').join('');
 const T=[];if(!has)T.push(['warn','還沒有訂單資料','匯入報表','data-go="import"']);
 if(has&&need)T.push(['warn',need.toLocaleString('en-US')+' 項商品還沒填成本','去填','data-go="profit" data-need="1"']);
 if(loss)T.push(['bad',loss+' 項商品在虧錢','查看','data-go="profit"']);
-if(!ds.length)T.push(['info','還沒匯入進帳 PDF','匯入','data-go="import"']);
-const lg=DB.logi2&&Object.keys(DB.logi2).length;if(has&&lg&&!(DB.cfg&&DB.cfg.shop))T.push(['info','物流費還沒分攤到訂單','設定','data-go="profit" data-set="1"']);
-if(has&&!lg)T.push(['info','還沒匯入物流明細（目前用 重量 × 每公斤運費 估）','匯入','data-go="import"']);
+const ERP=!!L&&L.kind==='erp';if(ERP){const R=RATES[L.cur]||{};if(L.cur!=='TWD'&&!(Number(R.manual)>0)&&R.src!=='tbl')T.push(['warn',CUR_NAME[L.cur]+'匯率還是示意值，利潤不準','去填','data-go="profit" data-set="1"']);
+const tx=DB.tax||{},ok=Object.keys((DB.last.calc||{}).orders||{}),nv=ok.filter(k=>!(k in tx)).length;if(nv)T.push(['info',nv===ok.length?'還沒匯入發票明細，稅金沒算進去':nv+' 張訂單沒有發票，稅金可能少算','匯入','data-go="import"'])}
+if(!ERP&&!ds.length)T.push(['info','還沒匯入進帳 PDF','匯入','data-go="import"']);
+const lg=DB.logi2&&Object.keys(DB.logi2).length;if(!ERP&&has&&lg&&!(DB.cfg&&DB.cfg.shop))T.push(['info','物流費還沒分攤到訂單','設定','data-go="profit" data-set="1"']);
+if(!ERP&&has&&!lg)T.push(['info','還沒匯入物流明細（目前用 重量 × 每公斤運費 估）','匯入','data-go="import"']);
 if(has&&KEY===STOREKEY&&backupOld())T.push(['info',bkTime()?'超過 7 天沒備份了':'還沒備份過，清掉瀏覽紀錄資料就會不見','去備份','data-go="history"']);
 $('todo').innerHTML=T.length?T.map(([c,t,b,a])=>'<li class="'+c+'"><span class="dot"></span><span class="tx">'+esc(t)+'</span><button type="button" class="ghost" '+a+'>'+b+'</button></li>').join(''):'<li class="ok"><span class="dot"></span><span class="tx">目前沒有待處理的事</span></li>';
 $('go_home').hidden=!has&&!ds.length;if((has||ds.length)&&gGet()!=='open'&&!$('guide').hidden&&!showGuide.forced)$('guide').hidden=true}
@@ -797,11 +834,11 @@ saveFile(name,JSON.stringify({app:'dianshang',v:1,at:t.getTime(),stores:list}),'
 function cleanVal(v,d){if(d>8)return null;if(typeof v==='string')return v.replace(/[<>]/g,'');if(typeof v==='number')return isFinite(v)?v:0;if(typeof v==='boolean'||v===null)return v;
 if(Array.isArray(v))return v.map(x=>cleanVal(x,d+1));if(typeof v==='object'){const o={};for(const k of Object.keys(v)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;o[k.replace(/[<>]/g,'')]=cleanVal(v[k],d+1)}return o}return null}
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
-function cleanStore(d){if(!isObj(d))return null;d=cleanVal(d,0);for(const k of ['orders','payouts','payDetail','costs','logistics','logi2','rt','last','cfg'])if(d[k]!==undefined&&!isObj(d[k]))delete d[k];if(!Array.isArray(d.history))d.history=[];d.history=d.history.filter(isObj);
+function cleanStore(d){if(!isObj(d))return null;d=cleanVal(d,0);for(const k of ['orders','payouts','payDetail','costs','logistics','logi2','rt','last','cfg','tax'])if(d[k]!==undefined&&!isObj(d[k]))delete d[k];if(!Array.isArray(d.history))d.history=[];d.history=d.history.filter(isObj);
 const numS=x=>x===undefined||x===null||x===''||!isFinite(Number(x))?'':String(x);
 for(const k in d.costs||{}){const c=d.costs[k];if(!isObj(c)){delete d.costs[k];continue}c.cost=numS(c.cost);c.wt=numS(c.wt);if(!CURS.includes(c.cur))c.cur='CNY'}
 for(const c in d.rt||{}){if(!CURS.includes(c)||!isObj(d.rt[c])){delete d.rt[c];continue}for(const k in d.rt[c])if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!(Number(d.rt[c][k])>0))delete d.rt[c][k];else d.rt[c][k]=Number(d.rt[c][k])}
-return hasData(d)?d:null}
+for(const k in d.tax||{})d.tax[k]=Number(d.tax[k])||0;return hasData(d)?d:null}
 let BKP=null;
 function closeAsk(){BKP=null;$('bk_ask').hidden=true;$('bk_file').value=''}
 async function askRestore(f){closeAsk();let j=null;try{j=JSON.parse(new TextDecoder().decode(await f.arrayBuffer()))}catch(e){}
