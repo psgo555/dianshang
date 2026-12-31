@@ -74,7 +74,7 @@ button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 
 <div class="gbtns"><button type="button" id="guide_demo">看示範</button><button type="button" class="ghost" id="guide_close">知道了</button></div></section>
 <section id="dash" data-view="home"><div class="kpis" id="dkpi"></div><div class="card" id="dtodo"><h2>待處理</h2><ul class="todo" id="todo"></ul></div></section>
 <div class="card" id="vempty" data-view="orders income rank profit" hidden><div class="ve"><b>這裡還沒有資料</b><span>先匯入蝦皮報表，或看看範例資料。</span><div class="gbtns"><button type="button" data-go="import">匯入報表</button><button type="button" class="ghost" data-demo="1">看範例資料</button></div></div></div>
-<div class="card" id="drop" data-view="import"><div style="font-size:18px;font-weight:700">把蝦皮報表拖進來</div><div class="sub" style="margin:6px 0 0">可一次放多個，系統會自己分類。也支援 UpSeller ERP 匯出的銷售數據、發票明細。</div>
+<div class="card" id="drop" data-view="import"><div style="font-size:18px;font-weight:700">把報表拖進來</div><div class="sub" style="margin:6px 0 0">可一次放多個，系統會自己分類。</div>
 <div class="row"><button id="pick" type="button">選擇檔案</button><button id="go_home" type="button" class="ghost" data-go="home" hidden>看總覽</button></div><input id="file" type="file" accept=".xlsx,.pdf" multiple hidden>
 <div id="pwbox" class="row" hidden><div><label for="pw" id="pwlab">這個檔案有密碼，請輸入</label><input id="pw" type="password" autocomplete="off"></div><button id="pwgo" type="button">繼續</button></div>
 <div id="msg" role="status" style="text-align:left;max-width:680px;margin:12px 0 0"></div></div>
@@ -84,6 +84,8 @@ button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 
 .sk{overflow-x:auto}.sk .li{min-width:420px}.sk .nm{flex:1;min-width:0}.sk .nm small{display:block;color:var(--mute);font-size:12px;word-break:break-all}h2{font-size:16px;margin:0 0 8px}</style>
 <div class="kpis" id="kpis"></div><div class="two"><div class="card"><h2 id="h_days">出貨截止日</h2><div id="days"></div></div><div class="card sk"><h2 id="h_skus">SKU 待備貨件數</h2><div id="skus"></div></div></div></div>
 <div id="pout" data-view="import"></div>
+<div class="card" id="fcard" data-view="import"><h2>可以匯入的檔案</h2><div class="fg"><div class="fgt">蝦皮</div><ul><li><span class="fn"><b>已完成訂單</b><i>Excel</i></span><span class="fh">Order.completed…xlsx</span><span class="fu">營收、退貨、商品利潤</span></li><li><span class="fn"><b>待出貨訂單</b><i>Excel</i></span><span class="fh">Order.toship…xlsx</span><span class="fu">要備多少貨</span></li><li><span class="fn"><b>每週進帳報表</b><i>PDF</i></span><span class="fh">weekly_report…pdf</span><span class="fu">每天入帳、平台手續費</span></li></ul></div><div class="fg"><div class="fgt">物流公司</div><ul><li><span class="fn"><b>物流對帳明細</b><i>Excel</i></span><span class="fh">要有「内部单号、重量、费用」欄位</span><span class="fu">運費分攤</span></li></ul></div><div class="fg"><div class="fgt">UpSeller ERP</div><ul><li><span class="fn"><b>銷售數據</b><i>Excel</i></span><span class="fh">要有「平台订单号、佣金总额、预估卖家收入」欄位</span><span class="fu">營收、佣金、運費、商品利潤</span></li><li><span class="fn"><b>發票明細</b><i>Excel</i></span><span class="fh">要有「平台订单号、CFOP、计税金额」欄位</span><span class="fu">稅金</span></li></ul></div><div class="fg"><div class="fgt">本工具</div><ul><li><span class="fn"><b>備份檔</b><i>JSON</i></span><span class="fh">電商軍師備份…json</span><span class="fu">還原資料</span></li></ul></div><div class="sub" style="margin:12px 0 0">有密碼的檔案可以直接放。舊版 .xls 和 .csv 不行，請先用 Excel 另存成 .xlsx。</div></div>
+
 <style>.seg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border:0;border-radius:0;padding:6px 14px;font-size:14px;font-weight:500}.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
 #tbox{position:relative}#ttip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;z-index:2}#ttip b{display:block;margin-bottom:2px}
 textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font-size:14px;font-family:inherit}.rt td:nth-child(3){text-align:left}</style>
@@ -334,6 +336,13 @@ main.wrap{padding:18px 14px 56px}
 @media (max-width:760px){.store{padding:0;flex:none}.store select{width:auto;max-width:130px;height:32px}}
 
 #bcard{margin-bottom:16px}#bk_ask{margin-top:8px}#bk_ask[hidden]{display:none!important}
+
+.fg{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0 16px;border-top:1px solid var(--line2);padding:6px 0}.fg:first-of-type{border-top:0;padding-top:0}
+.fgt{color:var(--mute);font-size:13.5px;padding:7px 0}.fg ul{list-style:none;margin:0;padding:0}
+.fg li{display:grid;grid-template-columns:170px minmax(0,1fr) 210px;gap:4px 16px;padding:7px 0;align-items:baseline}
+.fn i{font-style:normal;font-size:12px;color:var(--mute);margin-left:8px}.fh{color:var(--mute);font-size:13.5px;overflow-wrap:anywhere}.fu{font-size:14px}
+#fcard{margin-top:16px}
+@media (max-width:900px){.fg{grid-template-columns:1fr}.fgt{padding:6px 0 0;font-weight:700}.fg li{grid-template-columns:1fr;gap:1px}}
 </style>
 <script>
 // ---- SHA1（同步，供 5 萬次迭代使用）----
@@ -578,6 +587,8 @@ document.querySelectorAll('#tseg1 button,#tseg2 button').forEach(b=>b.onclick=()
 // ---- 單一匯入框：自動辨識 ----
 let sessionPw='',POUT='',LOG=[],PEND=[];
 const logLine=(ok,t)=>{LOG.push('<div class="'+(ok?'ok':'err')+'">'+(ok?'完成　':'失敗　')+t+'</div>');$('msg').className='';$('msg').innerHTML=LOG.join('')};
+// 加密的 .xlsx 外層也是 OLE，裡面會有 EncryptedPackage；舊版 .xls 沒有
+function isEnc(u){const k=[...'EncryptedPackage'].flatMap(c=>[c.charCodeAt(0),0]);o:for(let i=0;i<=u.length-k.length;i+=2){for(let j=0;j<k.length;j++)if(u[i+j]!==k[j])continue o;return true}return false}
 function sniff(u){if(u[0]===0x25&&u[1]===0x50&&u[2]===0x44&&u[3]===0x46)return'pdf';if(u[0]===0xD0&&u[1]===0xCF)return'ole';if(u[0]===0x50&&u[1]===0x4B)return'xlsx';return'unknown'}
 function payoutCard(r){const fee=r.tot.commission+r.tot.otherFee+r.tot.payFee,sv=savePayout(r);
 return '<div class="card" style="margin-top:14px"><h2>進帳報表 '+esc(r.from)+' – '+esc(r.to)+' '+(r.issues.length?'<span class="chip bad">待核對</span>':'<span class="chip good">核對通過</span>')+'</h2>'+
@@ -641,10 +652,10 @@ function invCard(v){const f=n=>'R$'+Math.round(n).toLocaleString('en-US');return
 // 回傳 'ok' | 'pw'（需要密碼）| 'bad'
 async function processOne(f){const nm=esc(f.name);let u;try{u=new Uint8Array(await f.arrayBuffer())}catch(e){logLine(0,nm+'：無法讀取檔案');return'bad'}
 const kind=sniff(u);
-try{if(kind==='unknown')throw new Error('不認得的檔案類型（只支援 .xlsx 與 .pdf）');
+try{if(kind==='unknown')throw new Error('不支援這種檔案，請用 .xlsx 或 .pdf');
 if(kind==='pdf'){let lines;try{lines=await pdfLines(u.slice().buffer,sessionPw)}catch(e){if(e&&e.name==='PasswordException')return needPw(f,e.code===2);throw e}
 const r=parsePayout(lines);if(r.error)throw new Error('這份 PDF 看起來不是蝦皮進帳報表（'+r.error+'）');POUT+=payoutCard(r);$('pout').innerHTML=POUT;logLine(1,nm+'：進帳報表，'+r.days.length+' 筆撥款，錢包入帳 NT$'+money(r.net));return'ok'}
-let rows;if(kind==='ole'){if(!sessionPw)return needPw(f,false);try{rows=await readXlsx(decryptOffice(u,sessionPw))}catch(e){if(e.message==='密碼錯誤')return needPw(f,true);throw e}}else rows=await readXlsx(u);
+let rows;if(kind==='ole'){if(!isEnc(u))throw new Error('這是舊版 .xls，請用 Excel 另存成 .xlsx 再匯入');if(!sessionPw)return needPw(f,false);try{rows=await readXlsx(decryptOffice(u,sessionPw))}catch(e){if(e.message==='密碼錯誤')return needPw(f,true);throw e}}else rows=await readXlsx(u);
 if(isLogistics(rows)){const lr=analyzeLogistics(rows);if(lr.error)throw new Error(lr.error);const sv=saveLogistics(lr);POUT+=logiCard(lr,sv);$('pout').innerHTML=POUT;logLine(1,nm+'：物流對帳明細，'+lr.n+' 筆，合計 ¥'+Math.round(lr.rmb).toLocaleString('en-US'));return'ok'}
 if(findHead(rows,INV_H)>=0){const v=analyzeInv(rows),m=saveInv(v);POUT+=invCard(v,m);$('pout').innerHTML=POUT;logLine(1,nm+'：ERP 發票明細 '+v.n+' 張');return'ok'}
 if(findHead(rows,ERP_H)>=0){const r=analyzeErp(rows);if(r.error)throw new Error(r.error);loadDB();const o=DB.last&&DB.last.orders,mix=o&&(o.kind==='erp')===false;showOrders(r);saveOrders(r,f.name);$('out').hidden=false;logLine(1,nm+'：ERP 銷售數據，'+esc(r.plat)+' '+r.orders+' 張'+(mix?'。這家店原本是蝦皮報表，已換成這份；建議不同店分開建立店鋪':''));return'ok'}
